@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lê Minh Hưng — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #0A0B14;
+    --surface:  #1E1F35;
+    --border:   #2E3058;
+    --indigo:   #6366F1;
+    --cyan:     #22D3EE;
+    --star:     #E8EAF6;
+    --muted:    #8B8FA8;
+    --gradient: linear-gradient(135deg, #6366F1 0%, #22D3EE 100%);
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--star);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* ── CANVAS STARS ─────────────────────────────── */
+  #star-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* ── NAV ─────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.2rem 3rem;
+    backdrop-filter: blur(20px);
+    background: rgba(10,11,20,0.6);
+    border-bottom: 1px solid rgba(99,102,241,0.15);
+    transition: background 0.3s;
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: 1.1rem;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.08em;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* ── HERO ─────────────────────────────────────── */
+  #hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 0 clamp(2rem, 8vw, 10rem);
+    overflow: hidden;
+  }
+
+  .hero-content { max-width: 700px; }
+
+  .hero-eyebrow {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 1px;
+    background: var(--cyan);
+  }
+
+  h1 {
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 900;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    line-height: 1.05;
+    margin-bottom: 0.5rem;
+  }
+
+  .name-gradient {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-subtitle {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-top: 1.2rem;
+    margin-bottom: 2.5rem;
+    max-width: 520px;
+    font-weight: 300;
+  }
+
+  .hero-subtitle strong { color: var(--star); font-weight: 500; }
+
+  .hero-ctas {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: var(--gradient);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-2px); }
+
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--star);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, transform 0.2s;
+  }
+
+  .btn-ghost:hover { border-color: var(--indigo); color: var(--indigo); transform: translateY(-2px); }
+
+  /* orbit decoration */
+  .hero-orbit {
+    position: absolute;
+    right: clamp(-200px, -5vw, 5vw);
+    top: 50%;
+    transform: translateY(-50%);
+    width: clamp(400px, 45vw, 650px);
+    height: clamp(400px, 45vw, 650px);
+    opacity: 0.18;
+    pointer-events: none;
+  }
+
+  /* ── SCROLL REVEAL ────────────────────────────── */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* ── SECTIONS ─────────────────────────────────── */
+  section {
+    position: relative;
+    z-index: 1;
+    padding: 6rem clamp(2rem, 8vw, 10rem);
+  }
+
+  .section-label {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--indigo);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  .section-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 700;
+    margin-bottom: 3rem;
+    color: var(--star);
+  }
+
+  /* ── ABOUT ────────────────────────────────────── */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+
+  .about-text p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+    font-weight: 300;
+  }
+
+  .about-text p strong { color: var(--star); font-weight: 500; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .stat-card:hover { border-color: var(--indigo); transform: translateY(-3px); }
+
+  .stat-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2rem;
+    font-weight: 900;
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  /* ── SKILLS ───────────────────────────────────── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.8rem;
+    transition: border-color 0.25s, transform 0.25s;
+  }
+
+  .skill-card:hover { border-color: var(--cyan); transform: translateY(-4px); }
+
+  .skill-icon {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+  }
+
+  .skill-name {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--star);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+  }
+
+  .skill-desc {
+    font-size: 0.85rem;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.5;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .tag {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.65rem;
+    border-radius: 100px;
+    background: rgba(99,102,241,0.12);
+    color: var(--indigo);
+    border: 1px solid rgba(99,102,241,0.25);
+    font-weight: 500;
+    letter-spacing: 0.04em;
+  }
+
+  .tag.cyan {
+    background: rgba(34,211,238,0.1);
+    color: var(--cyan);
+    border-color: rgba(34,211,238,0.25);
+  }
+
+  /* ── PROJECTS ─────────────────────────────────── */
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+  }
+
+  .project-card:hover {
+    border-color: var(--indigo);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 60px rgba(99,102,241,0.1);
+  }
+
+  .project-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+  }
+
+  .project-icon { font-size: 2rem; }
+
+  .project-link {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 1.1rem;
+    transition: color 0.2s;
+  }
+
+  .project-link:hover { color: var(--cyan); }
+
+  .project-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--star);
+    letter-spacing: 0.04em;
+  }
+
+  .project-desc {
+    font-size: 0.875rem;
+    color: var(--muted);
+    font-weight: 300;
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  /* ── CONTACT ──────────────────────────────────── */
+  .contact-wrapper {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+
+  .contact-text p {
+    color: var(--muted);
+    font-size: 1rem;
+    margin-bottom: 2rem;
+    font-weight: 300;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .contact-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    text-decoration: none;
+    color: var(--star);
+    transition: border-color 0.2s, transform 0.2s;
+  }
+
+  .contact-item:hover { border-color: var(--cyan); transform: translateX(5px); }
+
+  .contact-item-icon { font-size: 1.2rem; }
+
+  .contact-item-label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .contact-item-value {
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  /* ── FORM ─────────────────────────────────────── */
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .form-group input,
+  .form-group textarea {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.9rem 1.2rem;
+    color: var(--star);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+    resize: none;
+  }
+
+  .form-group input:focus,
+  .form-group textarea:focus { border-color: var(--indigo); }
+
+  .form-group input::placeholder,
+  .form-group textarea::placeholder { color: var(--muted); }
+
+  /* ── FOOTER ───────────────────────────────────── */
+  footer {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 2rem clamp(2rem, 8vw, 10rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  /* ── DIVIDER ──────────────────────────────────── */
+  .section-divider {
+    width: 3rem;
+    height: 2px;
+    background: var(--gradient);
+    margin-bottom: 3rem;
+  }
+
+  /* ── RESPONSIVE ───────────────────────────────── */
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    section { padding: 4rem 1.5rem; }
+    .about-grid, .contact-wrapper { grid-template-columns: 1fr; gap: 2rem; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .hero-orbit { display: none; }
+    #hero { padding: 0 1.5rem; }
+    footer { flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    * { animation-duration: 0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="star-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">LMH.DEV</div>
+  <ul class="nav-links">
+    <li><a href="#about">Về tôi</a></li>
+    <li><a href="#skills">Kỹ năng</a></li>
+    <li><a href="#projects">Dự án</a></li>
+    <li><a href="#contact">Liên hệ</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-eyebrow">Embedded Developer &amp; Maker</div>
+    <h1>
+      Lê Minh<br />
+      <span class="name-gradient">Hưng</span>
+    </h1>
+    <p class="hero-subtitle">
+      Xây dựng những thứ <strong>thực sự chạy được</strong> — từ firmware ESP32 cho đến AI embedded. Đam mê vũ trụ, yêu thích điện tử và luôn tò mò về thế giới xung quanh.
+    </p>
+    <div class="hero-ctas">
+      <a href="#projects" class="btn-primary">▶ Xem dự án</a>
+      <a href="#contact" class="btn-ghost">✉ Liên hệ</a>
+    </div>
+  </div>
+
+  <!-- Decorative orbit SVG -->
+  <svg class="hero-orbit" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="250" cy="250" r="200" stroke="#6366F1" stroke-width="1" stroke-dasharray="4 8"/>
+    <circle cx="250" cy="250" r="140" stroke="#22D3EE" stroke-width="1" stroke-dasharray="2 6"/>
+    <circle cx="250" cy="250" r="80"  stroke="#6366F1" stroke-width="1"/>
+    <circle cx="250" cy="50"  r="8"   fill="#22D3EE" />
+    <circle cx="450" cy="250" r="5"   fill="#6366F1" />
+    <circle cx="250" cy="450" r="6"   fill="#22D3EE" opacity="0.5"/>
+    <circle cx="110" cy="110" r="4"   fill="#E8EAF6" opacity="0.4"/>
+    <circle cx="250" cy="250" r="30"  fill="rgba(99,102,241,0.15)" stroke="#6366F1" stroke-width="1.5"/>
+    <text x="225" y="257" font-family="Orbitron" font-size="14" fill="#6366F1" font-weight="900">ESP</text>
+  </svg>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="section-label">// 01 — Về tôi</div>
+    <h2 class="section-title">Người làm đồ vật chạy được</h2>
+    <div class="section-divider"></div>
+    <div class="about-grid">
+      <div class="about-text">
+        <p>
+          Tôi là <strong>Lê Minh Hưng</strong>, một embedded developer đam mê xây dựng những hệ thống phần cứng thực sự. Từ lập trình firmware cho <strong>ESP32-S3</strong> cho đến tích hợp AI vào thiết bị nhúng — tôi thích khi mọi thứ không chỉ hoạt động trên màn hình mà còn hoạt động trong tay bạn.
+        </p>
+        <p>
+          Ngoài giờ code, tôi ngước nhìn bầu trời — vũ trụ là nguồn cảm hứng vô tận: cái cách mọi thứ hoạt động theo quy luật chính xác, cái cách ánh sáng di chuyển qua không gian, và cái cảm giác nhỏ bé mà lại rất kỳ diệu của con người trước vũ trụ.
+        </p>
+        <p>
+          Hiện tại tôi đang tập trung vào dự án <strong>Flipper Zero ESP32 Port</strong> — multiboot firmware kết hợp nhiều hệ thống trên một board duy nhất.
+        </p>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-number">ESP32</div>
+          <div class="stat-label">Main Platform</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">AI+</div>
+          <div class="stat-label">Embedded AI</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">C/C++</div>
+          <div class="stat-label">Core Language</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-number">∞</div>
+          <div class="stat-label">Tò mò</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills" style="background: rgba(30,31,53,0.4);">
+  <div class="reveal">
+    <div class="section-label">// 02 — Kỹ năng</div>
+    <h2 class="section-title">Công cụ &amp; Công nghệ</h2>
+    <div class="section-divider"></div>
+    <div class="skills-grid">
+
+      <div class="skill-card">
+        <div class="skill-icon">⚡</div>
+        <div class="skill-name">Embedded Firmware</div>
+        <div class="skill-desc">Lập trình firmware cho vi điều khiển, quản lý bộ nhớ flash, bootloader và multiboot systems.</div>
+        <div class="skill-tags">
+          <span class="tag">C/C++</span>
+          <span class="tag">ESP-IDF</span>
+          <span class="tag">PlatformIO</span>
+          <span class="tag cyan">Arduino</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon">🖥️</div>
+        <div class="skill-name">Display &amp; UI</div>
+        <div class="skill-desc">Lập trình giao diện TFT với driver ST7789, hiệu ứng animation, rendering tối ưu trên thiết bị nhúng.</div>
+        <div class="skill-tags">
+          <span class="tag">ST7789</span>
+          <span class="tag">TFT_eSPI</span>
+          <span class="tag cyan">LVGL</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-name">AI Integration</div>
+        <div class="skill-desc">Kết nối thiết bị nhúng với Google Gemini AI, xây dựng giao diện nhập liệu T9-style trên phần cứng.</div>
+        <div class="skill-tags">
+          <span class="tag">Gemini API</span>
+          <span class="tag">HTTP/HTTPS</span>
+          <span class="tag cyan">WiFi</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon">🔧</div>
+        <div class="skill-name">Hardware Design</div>
+        <div class="skill-desc">Thiết kế mạch PCB tùy chỉnh, giao tiếp SPI/I2C/UART, debug phần cứng và tối ưu tiêu thụ điện năng.</div>
+        <div class="skill-tags">
+          <span class="tag">SPI</span>
+          <span class="tag">I2C</span>
+          <span class="tag cyan">PCB Design</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon">💻</div>
+        <div class="skill-name">Software Dev</div>
+        <div class="skill-desc">Phát triển ứng dụng, viết công cụ hỗ trợ, automation và scripting cho quy trình làm việc.</div>
+        <div class="skill-tags">
+          <span class="tag">Python</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag cyan">Git</span>
+        </div>
+      </div>
+
+      <div class="skill-card">
+        <div class="skill-icon">🌌</div>
+        <div class="skill-name">Space &amp; Science</div>
+        <div class="skill-desc">Đam mê thiên văn học, vật lý vũ trụ và khoa học không gian — nguồn cảm hứng cho mọi dự án.</div>
+        <div class="skill-tags">
+          <span class="tag">Astronomy</span>
+          <span class="tag cyan">Physics</span>
+          <span class="tag">Research</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="reveal">
+    <div class="section-label">// 03 — Dự án</div>
+    <h2 class="section-title">Những thứ tôi đã xây</h2>
+    <div class="section-divider"></div>
+    <div class="projects-grid">
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🐬</div>
+          <a href="https://github.com/leminhhunghiepphu-creator/Flipper-Zero-ESP32-Port" class="project-link" target="_blank">↗</a>
+        </div>
+        <div class="project-title">Flipper Zero ESP32 Port</div>
+        <div class="project-desc">Multiboot firmware cho ESP32-S3 kết hợp Flipper Zero port, Bruce firmware và Launcher. Board tùy chỉnh với 6 nút và màn hình ST7789 1.14 inch.</div>
+        <div class="skill-tags">
+          <span class="tag">ESP32-S3</span>
+          <span class="tag">Multiboot</span>
+          <span class="tag cyan">C/C++</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🧠</div>
+          <a href="#" class="project-link">↗</a>
+        </div>
+        <div class="project-title">ESP32 × Gemini AI</div>
+        <div class="project-desc">Tích hợp Google Gemini AI vào ESP32-S3. Bàn phím T9-style trên 6 nút vật lý, hiển thị kết quả cuộn được, state machine architecture.</div>
+        <div class="skill-tags">
+          <span class="tag">Gemini API</span>
+          <span class="tag">PlatformIO</span>
+          <span class="tag cyan">TFT Display</span>
+        </div>
+      </div>
+
+      <div class="project-card">
+        <div class="project-header">
+          <div class="project-icon">🎨</div>
+          <a href="#" class="project-link">↗</a>
+        </div>
+        <div class="project-title">Bruce Firmware UI Overhaul</div>
+        <div class="project-desc">Nâng cấp toàn bộ giao diện firmware Bruce — animation mượt mà hơn, thiết kế visual tốt hơn trên TFT display mà không thay đổi business logic.</div>
+        <div class="skill-tags">
+          <span class="tag">C/C++</span>
+          <span class="tag">TFT_eSPI</span>
+          <span class="tag cyan">Animation</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" style="background: rgba(30,31,53,0.4);">
+  <div class="reveal">
+    <div class="section-label">// 04 — Liên hệ</div>
+    <h2 class="section-title">Kết nối với tôi</h2>
+    <div class="section-divider"></div>
+    <div class="contact-wrapper">
+      <div class="contact-text">
+        <p>Bạn có dự án thú vị, muốn hợp tác, hoặc đơn giản chỉ muốn nói chuyện về vũ trụ? Tôi luôn sẵn sàng lắng nghe.</p>
+        <div class="contact-links">
+          <a href="https://github.com/leminhhunghiepphu-creator" class="contact-item" target="_blank">
+            <span class="contact-item-icon">🐙</span>
+            <div>
+              <div class="contact-item-label">GitHub</div>
+              <div class="contact-item-value">leminhhunghiepphu-creator</div>
+            </div>
+          </a>
+          <a href="mailto:hello@lmhung.dev" class="contact-item">
+            <span class="contact-item-icon">✉️</span>
+            <div>
+              <div class="contact-item-label">Email</div>
+              <div class="contact-item-value">hello@lmhung.dev</div>
+            </div>
+          </a>
+          <a href="#" class="contact-item">
+            <span class="contact-item-icon">💬</span>
+            <div>
+              <div class="contact-item-label">Discord</div>
+              <div class="contact-item-value">lmhung#dev</div>
+            </div>
+          </a>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <div class="form-group">
+          <input type="text" placeholder="Tên của bạn" />
+        </div>
+        <div class="form-group">
+          <input type="email" placeholder="Email" />
+        </div>
+        <div class="form-group">
+          <textarea rows="5" placeholder="Tin nhắn của bạn..."></textarea>
+        </div>
+        <button class="btn-primary" onclick="handleSend(this)">✉ Gửi tin nhắn</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>© 2025 Lê Minh Hưng — Built with ❤️ &amp; ☕</div>
+  <div style="font-family:'Orbitron',sans-serif; font-size:0.75rem; background:var(--gradient); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">LMH.DEV</div>
+</footer>
+
+<script>
+// ── STAR CANVAS ──────────────────────────────────────────
+const canvas = document.getElementById('star-canvas');
+const ctx = canvas.getContext('2d');
+let stars = [];
+let W, H;
+
+function resize() {
+  W = canvas.width = window.innerWidth;
+  H = canvas.height = window.innerHeight;
+}
+
+function createStars(n) {
+  stars = [];
+  for (let i = 0; i < n; i++) {
+    stars.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.4 + 0.2,
+      alpha: Math.random() * 0.8 + 0.1,
+      speed: Math.random() * 0.003 + 0.001,
+      offset: Math.random() * Math.PI * 2,
+    });
+  }
+}
+
+function drawStars(t) {
+  ctx.clearRect(0, 0, W, H);
+  for (const s of stars) {
+    const a = s.alpha * (0.6 + 0.4 * Math.sin(t * s.speed * 1000 + s.offset));
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(232,234,246,${a})`;
+    ctx.fill();
+  }
+}
+
+// Shooting stars
+let shooters = [];
+function maybeShoot(t) {
+  if (Math.random() < 0.003) {
+    shooters.push({
+      x: Math.random() * W,
+      y: Math.random() * H * 0.5,
+      len: 80 + Math.random() * 100,
+      speed: 6 + Math.random() * 6,
+      life: 1,
+      angle: Math.PI / 5,
+    });
+  }
+  shooters = shooters.filter(s => s.life > 0);
+  for (const s of shooters) {
+    ctx.beginPath();
+    const dx = Math.cos(s.angle) * s.len * s.life;
+    const dy = Math.sin(s.angle) * s.len * s.life;
+    const grad = ctx.createLinearGradient(s.x, s.y, s.x - dx, s.y - dy);
+    grad.addColorStop(0, `rgba(34,211,238,${s.life * 0.9})`);
+    grad.addColorStop(1, 'rgba(34,211,238,0)');
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - dx, s.y - dy);
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    s.x += Math.cos(s.angle) * s.speed;
+    s.y += Math.sin(s.angle) * s.speed;
+    s.life -= 0.025;
+  }
+}
+
+function animate(t) {
+  drawStars(t);
+  maybeShoot(t);
+  requestAnimationFrame(animate);
+}
+
+resize();
+createStars(180);
+window.addEventListener('resize', () => { resize(); createStars(180); });
+requestAnimationFrame(animate);
+
+// ── SCROLL REVEAL ─────────────────────────────────────────
+const revealEls = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+revealEls.forEach(el => observer.observe(el));
+
+// ── NAV ACTIVE HIGHLIGHT ──────────────────────────────────
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('.nav-links a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => { if (window.scrollY >= s.offsetTop - 200) current = s.id; });
+  navLinks.forEach(a => {
+    a.style.color = a.getAttribute('href') === '#' + current ? 'var(--cyan)' : '';
+  });
+});
+
+// ── ORBIT ANIMATION ───────────────────────────────────────
+const orbit = document.querySelector('.hero-orbit');
+let angle = 0;
+function rotateOrbit() {
+  angle += 0.003;
+  if (orbit) orbit.style.transform = `translateY(-50%) rotate(${angle}rad)`;
+  requestAnimationFrame(rotateOrbit);
+}
+rotateOrbit();
+
+// ── CONTACT SEND ──────────────────────────────────────────
+function handleSend(btn) {
+  btn.textContent = '✓ Đã gửi!';
+  btn.style.background = 'linear-gradient(135deg, #22D3EE, #6366F1)';
+  setTimeout(() => {
+    btn.textContent = '✉ Gửi tin nhắn';
+    btn.style.background = '';
+  }, 3000);
+}
+</script>
+</body>
+</html>
